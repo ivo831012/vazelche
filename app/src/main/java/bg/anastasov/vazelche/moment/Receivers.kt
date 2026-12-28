@@ -29,6 +29,7 @@ class CallReceiver : BroadcastReceiver() {
         }
         @Suppress("DEPRECATION")
         val hasNumber = i.hasExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
+        if (busy && state == TelephonyManager.EXTRA_STATE_OFFHOOK) { Moments.answered(ctx); return }
         if (busy || !hasNumber) return
         busy = true
         @Suppress("DEPRECATION")

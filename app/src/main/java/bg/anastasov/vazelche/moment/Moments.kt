@@ -88,7 +88,16 @@ object Moments {
         runCatching { ctx.startActivity(Intent(ctx, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) }
     }
 
+    private var afterAnswer: Moment? = null
+
+    fun answered(ctx: Context) {
+        val m = afterAnswer ?: return
+        afterAnswer = null
+        if (ctx.getSystemService(KeyguardManager::class.java).isKeyguardLocked) later(1500, openLocked(ctx.applicationContext, m))
+    }
+
     fun callEnded() {
+        afterAnswer = null
         main.removeCallbacksAndMessages(CALL_TOKEN)
         later(8000) { Overlay.closeIf(Kind.CALL); LockActivity.close() }
     }
@@ -130,9 +139,11 @@ object Moments {
         val drawn = allowed && Overlay.show(ctx.applicationContext, m)
         // The card stays hidden behind a locked screen until it is unlocked, so ring there too.
         val locked = ctx.getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        notify(ctx, m, loud = !drawn || locked)
-        // Overlays are hidden on the lock screen. The call screen needs a moment to appear, then ours goes above it.
-        if (m.kind == Kind.CALL && locked && allowed) later(2500, openLocked(ctx.applicationContext, m))
+        val ringing = m.kind == Kind.CALL && locked
+        notify(ctx, m, loud = (!drawn || locked) && !ringing)
+        // On a locked phone nothing may cover the answer button: only a heads-up while it rings
+        // (once the call screen has appeared), and the card after the call is answered.
+        if (ringing) { later(2000) { notify(ctx.applicationContext, m, loud = true) }; if (allowed) afterAnswer = m }
     }
 
     private fun notifId(k: Kind) = 100 + k.ordinal

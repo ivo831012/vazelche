@@ -67,7 +67,7 @@ class QuickActivity : ComponentActivity() {
     }
 }
 
-/** The card above the call screen of a locked phone. Touches outside it go to the call. */
+/** The card above an answered call on a locked phone. The first touch outside closes it. */
 class LockActivity : ComponentActivity() {
     companion object {
         var moment: Moment? = null
@@ -81,7 +81,7 @@ class LockActivity : ComponentActivity() {
         open = java.lang.ref.WeakReference(this)
         if (android.os.Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
-        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        setFinishOnTouchOutside(true)
         window.setGravity(Gravity.CENTER)
         val ids = m.items.map { it.id }.toLongArray()
         setContent {
