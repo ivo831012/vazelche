@@ -1,0 +1,36 @@
+--------- beginning of main
+12-28 22:45:00.895  6233  6233 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:45:00.910  6233  6233 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:45:00.924  6233  6233 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:45:15.498  6233  6233 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:45:15.501  6233  6233 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:45:15.508  6233  6233 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:45:39.597  6532  6532 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:45:39.604  6532  6532 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:45:39.852  6532  6532 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:45:55.481  6532  6532 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:45:55.486  6532  6532 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:45:55.505  6532  6532 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:46:18.194  6757  6757 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:46:18.200  6757  6757 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:46:18.245  6757  6757 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:46:35.126  6757  6757 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:46:35.126  6757  6757 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:46:35.134  6757  6757 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:46:52.373  6757  6757 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:46:52.374  6757  6757 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:46:52.377  6757  6757 I Vazelche: call: number=true name=true waiting=3 hit=2 attempt=0
+12-28 22:47:16.042  6757  6757 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:47:16.054  6757  6757 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:47:16.103  6757  6757 I Vazelche: call: number=true name=false waiting=2 hit=0 attempt=0
+12-28 22:47:17.310  6757  6757 I Vazelche: call: number=true name=false waiting=2 hit=0 attempt=1
+12-28 22:47:18.515  6757  6757 I Vazelche: call: number=true name=false waiting=2 hit=0 attempt=2
+12-28 22:47:19.766  6757  6757 I Vazelche: call: number=true name=false waiting=2 hit=0 attempt=3
+12-28 22:48:42.057  6757  6757 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:48:42.057  6757  6757 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:48:42.063  6757  6757 I Vazelche: call: number=true name=false waiting=2 hit=0 attempt=0
+12-28 22:48:48.094  6757  6757 I Vazelche: phone: RINGING extra=false number=false busy=false
+12-28 22:48:48.097  6757  6757 I Vazelche: phone: RINGING extra=true number=true busy=false
+12-28 22:48:48.102  6757  6757 I Vazelche: call: number=true name=true waiting=2 hit=1 attempt=0
+12-28 22:48:54.382  6757  6757 I Vazelche: phone: OFFHOOK extra=false number=false busy=true
+12-28 22:48:54.383  6757  6757 I Vazelche: phone: OFFHOOK extra=true number=true busy=true
