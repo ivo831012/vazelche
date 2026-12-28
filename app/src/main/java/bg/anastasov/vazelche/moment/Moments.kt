@@ -127,7 +127,7 @@ object Moments {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(ctx, if (loud) CH_LOUD else CH_QUIET)
             .setSmallIcon(R.drawable.ic_notif).setColor(0xFFD2122E.toInt())
-            .setContentTitle("${m.what} · ${m.heading.trimEnd(':')}")
+            .setContentTitle(if (m.kind == Kind.NONE) m.heading else "${m.what} · ${m.heading.trimEnd(':')}")
             .setContentText(m.items.joinToString(" · ") { it.text })
             .setStyle(NotificationCompat.InboxStyle().also { s -> m.items.take(6).forEach { s.addLine(it.text) } })
             .setCategory(Notification.CATEGORY_REMINDER)

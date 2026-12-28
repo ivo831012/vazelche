@@ -5,6 +5,9 @@ shot() { sleep "${2:-1}"; adb exec-out screencap -p > /tmp/s.png; convert /tmp/s
 ui() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml; }
 check() { if [ "$2" = 1 ]; then echo "OK   $1"; else echo "FAIL $1"; FAIL=1; fi | tee -a shots/result.txt; }
 has() { ui | grep -q "$1" && echo 1 || echo 0; }
+card() { adb shell dumpsys window windows | grep -q "ty=APPLICATION_OVERLAY" && echo 1 || echo 0; }
+notes() { adb shell dumpsys notification --noredact | grep -q "$1" && echo 1 || echo 0; }
+top() { for i in 1 2 3; do adb shell input swipe 500 600 500 2000 150; done; sleep 2; }
 left() { adb shell cat /data/data/$P/files/items.json; }
 tap() { python3 - "$1" <<'PY'
 import re,subprocess,sys
@@ -48,23 +51,26 @@ check "записва пример" $(left | grep -q "Мария" && echo 1 || e
 adb shell input swipe 500 600 500 2000 200; sleep 1
 tap 'Да заредя'; shot 07-untied 2
 tap 'Върни'; sleep 2; check "връща развързан възел" $(left | grep -q "Да заредя" && echo 1 || echo 0)
-tap 'Настройки'; shot 08-settings 3
+top; tap 'Настройки'; shot 08-settings 3
 adb shell input swipe 500 1900 500 500 300; shot 09-settings2 2
 adb shell input swipe 500 1900 500 500 300; shot 10-settings3 2
 
 adb shell input keyevent HOME; sleep 2
 adb emu gsm call 0888123456; shot 11-call 5
-check "картичка при обаждане от Мартин" $(has "Преди да затвориш")
-check "не показва задачата за Мария" $([ "$(has 'Да я поканя')" = 0 ] && echo 1 || echo 0)
-tap 'Да го питам за парите'; shot 12-call-done 0.5; sleep 2
+check "картичка при обаждане от Мартин" $([ "$(card)$(notes 'Преди да затвориш')" = 11 ] && echo 1 || echo 0)
+check "не показва задачата за Мария" $([ "$(notes 'Да я поканя')" = 0 ] && echo 1 || echo 0)
+adb shell input tap 514 1222; shot 12-call-done 0.3; sleep 2
 check "отметнатото изчезва от списъка" $(left | grep -q "за парите" && echo 0 || echo 1)
 adb emu gsm cancel 0888123456; sleep 3
-adb emu gsm call 0899000111; sleep 5; check "мълчи при непознат номер" $([ "$(has 'Преди да затвориш')" = 0 ] && echo 1 || echo 0)
+adb emu gsm call 0899000111; sleep 5; check "мълчи при непознат номер" $([ "$(card)" = 0 ] && echo 1 || echo 0)
 adb emu gsm cancel 0899000111; sleep 2
 
 adb emu power ac on; adb emu power status charging; shot 13-plug 5
-check "картичка на зарядното" $(has "Да пусна пералнята")
-tap 'text="После"'; sleep 1
+check "картичка на зарядното" $(card)
+adb shell input tap 540 1366; sleep 2; check "После затваря картичката" $([ "$(card)" = 0 ] && echo 1 || echo 0)
+adb emu power ac off; adb emu power status discharging; adb shell input keyevent POWER; sleep 62
+adb emu power ac on; adb emu power status charging; sleep 3; adb shell input keyevent WAKEUP; shot 13b-locked 2
+adb shell wm dismiss-keyguard; sleep 1; adb shell input tap 540 1366; sleep 1
 adb shell am broadcast -n $P/.moment.EveningReceiver; sleep 3
 adb shell cmd statusbar expand-notifications; shot 14-evening 2
 check "вечерно известие" $(adb shell dumpsys notification --noredact | grep -q "Остана ли време" && echo 1 || echo 0)
@@ -76,9 +82,9 @@ adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 1
 adb shell am force-stop $P; adb reboot; sleep 20; adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done; sleep 25; adb root; sleep 4; adb wait-for-device
 adb shell input keyevent 82; adb shell wm dismiss-keyguard
 adb shell am start -n $P/.MainActivity; sleep 5
-tap 'Настройки'; sleep 2; adb shell input swipe 500 1900 500 300 200; sleep 1; adb shell input swipe 500 1900 500 300 200; sleep 1
+top; tap 'Настройки'; sleep 2; adb shell input swipe 500 1900 500 300 200; sleep 1; adb shell input swipe 500 1900 500 300 200; sleep 1
 tap 'Сложи бутона'; shot 16-widget 4
-tap 'Add to home screen'; sleep 2; adb shell input keyevent HOME; shot 17-widget-home 4
+tap 'Add'; sleep 2; adb shell input keyevent HOME; shot 17-widget-home 4
 check "следи и след рестарт" $(adb shell dumpsys activity services $P | grep -q WatchService && echo 1 || echo 0)
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E "$P|AndroidRuntime|vazelche" | tail -200 > shots/log.txt
 check "без сривове" $(grep -q "Process: $P" shots/crash.txt && echo 0 || echo 1)

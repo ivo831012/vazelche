@@ -19,7 +19,7 @@ fun titleOf(k: Kind, person: String): String = when (k) {
     Kind.CALL -> "Когато се обади ${person.ifBlank { "някой" }}"
     Kind.CAR -> "Когато се кача в колата"
     Kind.PLUG -> "Когато сложа телефона да се зарежда"
-    Kind.SHOP -> "Когато съм в магазина"
+    Kind.SHOP -> "Когато пазарувам"
     Kind.NONE -> "Просто да не забравя"
 }
 

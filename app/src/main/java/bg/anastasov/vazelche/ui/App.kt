@@ -123,7 +123,7 @@ private fun Home(resumed: Int, upd: UpdateState, scope: kotlinx.coroutines.Corou
             } }
             groups.forEach { g ->
                 item("g-${g.kind.key}-${g.person.lowercase()}") {
-                    Row(Modifier.animateItem().threadBehind().defaultMinSize(minHeight = 78.dp).fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.animateItem().padding(start = 10.dp).threadBehind().defaultMinSize(minHeight = 78.dp).fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(64.dp), Alignment.Center) { Stitch(g.kind, 54.dp, Modifier.background(Paper)) }
                         T(titleOf(g.kind, g.person), 21.sp, 800, modifier = Modifier.weight(1f).padding(start = 6.dp), lh = 1.15)
                     }
@@ -155,6 +155,8 @@ private fun Home(resumed: Int, upd: UpdateState, scope: kotlinx.coroutines.Corou
             }
         }
     }
+    // Rows slide under the clock, so keep a clean strip there.
+    Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Paper))
     if (sheet != 0) key(edit?.id) { AddSheet("", sheet == 2, edit) { saved -> if (saved != null) fresh = saved.id; sheet = 0; edit = null } }
 }
 
@@ -166,7 +168,7 @@ private fun KnotRow(i: Item, off: Boolean, fresh: Boolean, modifier: Modifier, o
     val t = remember { Animatable(if (fresh) 1f else 0f) }
     LaunchedEffect(off) { if (!off && t.value == 1f) delay(250); t.animateTo(if (off) 1f else 0f, tween(550, easing = KnotEase)) }
     val a by androidx.compose.animation.core.animateFloatAsState(if (off) .25f else 1f, tween(400), label = "a")
-    Row(modifier.threadBehind().fillMaxWidth().defaultMinSize(minHeight = 62.dp)
+    Row(modifier.padding(start = 10.dp).threadBehind().fillMaxWidth().defaultMinSize(minHeight = 62.dp)
         .combinedClickable(remember { MutableInteractionSource() }, null, onClickLabel = "Развържи", onLongClickLabel = "Промени", onLongClick = onLong, onClick = onClick)
         .padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(64.dp, 62.dp).background(Paper)) { knotThread(t.value) }
