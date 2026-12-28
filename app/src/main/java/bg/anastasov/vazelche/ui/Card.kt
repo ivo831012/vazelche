@@ -54,7 +54,7 @@ fun MomentCard(m: Moment, onDone: (Item) -> Unit, onClose: () -> Unit) {
         Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp)) {
             m.items.forEach { i -> CardRow(i, i.id in off) { if (i.id !in off) { off = off + i.id; onDone(i) } } }
         }
-        Box(Modifier.fillMaxWidth().press(onClick = onClose).defaultMinSize(minHeight = 48.dp), Alignment.Center) { T("После", 16.sp, 700, Red) }
+        Box(Modifier.fillMaxWidth().press(onClick = onClose).defaultMinSize(minHeight = 48.dp), Alignment.Center) { T("После", 16.sp, 700, Accent) }
     }
 }
 
@@ -66,7 +66,7 @@ private fun CardRow(i: Item, done: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().press { h.performHapticFeedback(HapticFeedbackType.LongPress); onClick() }.defaultMinSize(minHeight = 54.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Box(Modifier.size(32.dp).border(3.dp, Ink, R4), Alignment.Center) {
-            Box(Modifier.graphicsLayer { scaleX = c; scaleY = c; alpha = c.coerceIn(0f, 1f) }) { Icon(Ico.CHECK, Red, 24.dp, 3.4f) }
+            Box(Modifier.graphicsLayer { scaleX = c; scaleY = c; alpha = c.coerceIn(0f, 1f) }) { Icon(Ico.CHECK, Accent, 24.dp, 3.4f) }
         }
         T(i.text, 23.sp, 800, modifier = Modifier.weight(1f).alpha(a), lh = 1.1, strike = done)
     }

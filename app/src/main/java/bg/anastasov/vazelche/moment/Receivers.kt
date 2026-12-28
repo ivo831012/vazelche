@@ -84,7 +84,7 @@ class WatchService : Service() {
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
         val n = Store.items.value.size
         val open = android.app.PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
-        val notif = NotificationCompat.Builder(this, Moments.CH_WATCH).setSmallIcon(R.drawable.ic_notif).setColor(0xFFD2122E.toInt())
+        val notif = NotificationCompat.Builder(this, Moments.CH_WATCH).setSmallIcon(R.drawable.ic_notif).setColor(0xFF1F6F6B.toInt())
             .setContentTitle(countText(n)).setContentText("Ще те подсетя, когато му дойде времето.")
             .setOngoing(true).setShowWhen(false).setSilent(true).setContentIntent(open)
             .addAction(0, "Сетих се за нещо", Moments.quickIntent(this, false))

@@ -139,7 +139,7 @@ object Moments {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(ctx, if (loud) CH_LOUD else CH_QUIET)
-            .setSmallIcon(R.drawable.ic_notif).setColor(0xFFD2122E.toInt())
+            .setSmallIcon(R.drawable.ic_notif).setColor(0xFF1F6F6B.toInt())
             .setContentTitle(if (m.kind == Kind.NONE) m.heading else "${m.what} · ${m.heading.trimEnd(':')}")
             .setContentText(m.items.joinToString(" · ") { it.text })
             .setStyle(NotificationCompat.InboxStyle().also { s -> m.items.take(6).forEach { s.addLine(it.text) } })

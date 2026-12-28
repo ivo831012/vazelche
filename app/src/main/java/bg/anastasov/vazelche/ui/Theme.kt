@@ -12,10 +12,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -62,10 +61,19 @@ import androidx.compose.ui.unit.sp
 import bg.anastasov.vazelche.R
 import bg.anastasov.vazelche.data.Kind
 
-val Red = Color(0xFFD2122E)
-val Ink = Color(0xFF2B0A10)
-val Soft = Color(0xFFFBE6E8)
-val Paper = Color.White
+// „Черга“: linen, a teal accent, and a thread colour for every occasion.
+val Accent = Color(0xFF1F6F6B)
+val Ink = Color(0xFF2E2A25)
+val Soft = Color(0xFFE8DCC4)
+val Paper = Color(0xFFF6EEDF)
+
+fun threadOf(k: Kind) = when (k) {
+    Kind.CALL -> Color(0xFFB4502C)
+    Kind.CAR -> Accent
+    Kind.PLUG -> Color(0xFF7A3B5E)
+    Kind.SHOP -> Color(0xFFA06C0C)
+    Kind.NONE -> Color(0xFF3F5273)
+}
 val R4 = RoundedCornerShape(4.dp)
 
 private fun podkova(w: Int) = Font(R.font.podkova, FontWeight(w), FontStyle.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(w)))
@@ -89,7 +97,7 @@ fun Modifier.press(label: String? = null, to: Float = .97f, onClick: () -> Unit)
 
 @Composable
 fun Go(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
-    Box(modifier.press(onClick = onClick).clip(R4).background(Red).defaultMinSize(minHeight = 58.dp).padding(horizontal = 14.dp, vertical = 8.dp), Alignment.Center) {
+    Box(modifier.press(onClick = onClick).clip(R4).background(Accent).defaultMinSize(minHeight = 58.dp).padding(horizontal = 14.dp, vertical = 8.dp), Alignment.Center) {
         T(text, 20.sp, 800, Color.White, align = TextAlign.Center, lh = 1.15)
     }
 
@@ -113,15 +121,20 @@ private val patterns = mapOf(
     Kind.PLUG to listOf("..X...X..", "..X...X..", ".XXXXXXX.", ".XXXXXXX.", ".XXXXXXX.", "..XXXXX..", "....X....", "....X....", "....XXX.."),
     Kind.SHOP to listOf("...XXX...", "..X...X..", "..X...X..", "XXXXXXXXX", "XXXXXXXXX", "XX.XXX.XX", "XXX...XXX", "XXXXXXXXX", "XXXXXXXXX"),
     Kind.NONE to listOf("...XXX...", "..XX.....", ".XX......", "XXX....X.", "XXX...XXX", "XXX....X.", ".XXX...X.", "..XXXXX..", "...XXX..."))
-private val bandRows = listOf("X.....X.....", ".X...X.X...X", "..X.X...X.X.", "X..X..X..X..", ".X...XXX...X", "..X.X.X.X.X.", ".X...XXX...X", "X..X..X..X..").map { it.repeat(6) }
 
-private fun DrawScope.stitches(rows: List<String>, u: Float, upTo: Float = 1f) {
+/** Kilim diamonds: three filled ones in turn, each in a dark outline. Twelve stitches per diamond. */
+private fun diamond(i: Int, j: Int) = kotlin.math.abs(i % 12 - 5.5f) + kotlin.math.abs(j - 4)
+private fun bandRows(f: (Int, Int) -> Boolean) = List(9) { j -> String(CharArray(72) { i -> if (f(i, j)) 'X' else '.' }) }
+private val bandLayers = listOf(Kind.CALL, Kind.CAR, Kind.SHOP).mapIndexed { n, k -> bandRows { i, j -> diamond(i, j) < 2.6f && i / 12 % 3 == n } to threadOf(k) } +
+    (bandRows { i, j -> diamond(i, j) > 4f && diamond(i, j) < 5f } to Ink)
+
+private fun DrawScope.stitches(rows: List<String>, u: Float, color: Color, upTo: Float = 1f) {
     val total = rows[0].length
     rows.forEachIndexed { y, r -> r.forEachIndexed { x, c ->
         if (c == 'X' && x < total * upTo) {
             val a = (x * 6 + 1) * u; val b = (y * 6 + 1) * u; val d = 4 * u
-            drawLine(Red, Offset(a, b), Offset(a + d, b + d), 2.1f * u, StrokeCap.Round)
-            drawLine(Red, Offset(a, b + d), Offset(a + d, b), 2.1f * u, StrokeCap.Round)
+            drawLine(color, Offset(a, b), Offset(a + d, b + d), 2.1f * u, StrokeCap.Round)
+            drawLine(color, Offset(a, b + d), Offset(a + d, b), 2.1f * u, StrokeCap.Round)
         }
     } }
 }
@@ -129,7 +142,7 @@ private fun DrawScope.stitches(rows: List<String>, u: Float, upTo: Float = 1f) {
 @Composable
 fun Stitch(k: Kind, size: Dp, modifier: Modifier = Modifier) = Canvas(modifier.size(size)) {
     val u = this.size.width / 60f
-    translate(3 * u, 3 * u) { stitches(patterns.getValue(k), u) }
+    translate(3 * u, 3 * u) { stitches(patterns.getValue(k), u, threadOf(k)) }
 }
 
 /** The border on top; it embroiders itself when the app opens. */
@@ -137,9 +150,9 @@ fun Stitch(k: Kind, size: Dp, modifier: Modifier = Modifier) = Canvas(modifier.s
 fun Band(modifier: Modifier = Modifier, animate: Boolean = true) {
     val p = remember { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(Unit) { p.animateTo(1f, tween(1100)) }
-    Canvas(modifier.fillMaxWidth().height(58.dp)) {
-        val u = maxOf(size.width / 432f, size.height / 52f)
-        clipRect { translate((size.width - 432 * u) / 2, (size.height - 52 * u) / 2) { stitches(bandRows, u, p.value) } }
+    Canvas(modifier.fillMaxWidth().padding(top = 8.dp).aspectRatio(8f)) {
+        val u = size.width / 432f
+        bandLayers.forEach { (rows, c) -> stitches(rows, u, c, p.value) }
     }
 }
 
@@ -148,7 +161,7 @@ private val straight = floatArrayOf(32f, 0f, 32f, 8f, 32f, 10f, 32f, 14f, 32f, 2
 val KnotEase = CubicBezierEasing(.5f, -.3f, .4f, 1.2f)
 
 /** The thread through one row: 0 = a tied knot, 1 = pulled straight. */
-fun DrawScope.knotThread(t: Float) {
+fun DrawScope.knotThread(t: Float, color: Color) {
     val u = 1.dp.toPx()
     val v = FloatArray(knot.size) { (knot[it] + (straight[it] - knot[it]) * t) * u }
     val p = Path()
@@ -159,16 +172,16 @@ fun DrawScope.knotThread(t: Float) {
         // the first control point mirrors the previous one, as in an SVG „S“ command
         p.cubicTo(2 * v[i - 2] - v[i - 4], 2 * v[i - 1] - v[i - 3], v[i], v[i + 1], v[i + 2], v[i + 3]); i += 4
     }
-    drawPath(p, Red, style = Stroke(4.5f * u, cap = StrokeCap.Round))
+    drawPath(p, color, style = Stroke(4.5f * u, cap = StrokeCap.Round))
 }
 
 private val needleThread by lazy { PathParser().parsePathString("M32 0c0 10-8 12-5 18").toPath() }
 private val needleBody by lazy { PathParser().parsePathString("M32 12c5 0 5 8 4 18l-4 56-4-56c-1-10-1-18 4-18z").toPath() }
 
 @Composable
-fun Needle(modifier: Modifier = Modifier) = Canvas(modifier.size(64.dp, 90.dp)) {
+fun Needle(color: Color, modifier: Modifier = Modifier) = Canvas(modifier.size(64.dp, 90.dp)) {
     scale(1.dp.toPx(), Offset.Zero) {
-        drawPath(needleThread, Red, style = Stroke(4f))
+        drawPath(needleThread, color, style = Stroke(4f))
         drawPath(needleBody, Color(0xFF9AA3B5))
         drawLine(Color.White, Offset(32f, 17f), Offset(32f, 27f), 2.5f, StrokeCap.Round)
     }
