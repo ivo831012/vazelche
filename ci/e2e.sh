@@ -56,6 +56,13 @@ adb shell input swipe 500 1900 500 500 300; shot 09-settings2 2
 adb shell input swipe 500 1900 500 500 300; shot 10-settings3 2
 
 adb shell input keyevent HOME; sleep 2
+# Every call counts: right after a cold start, and then again and again.
+N=0; for k in 1 2 3 4 5 6; do
+  [ $((k%2)) = 1 ] && { adb shell am force-stop $P; adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; adb shell input keyevent HOME; sleep 1; }
+  adb emu gsm call 0888123456 >/dev/null; sleep 6; [ "$(card)" = 1 ] && N=$((N+1)) || adb exec-out screencap -p > shots/miss-$k.png
+  adb emu gsm cancel 0888123456 >/dev/null; sleep 11
+done
+check "всяко от 6 обаждания е уловено ($N)" $([ $N = 6 ] && echo 1 || echo 0)
 adb emu gsm call 0888123456; shot 11-call 5
 check "картичка при обаждане от Мартин" $([ "$(card)$(notes 'Преди да затвориш')" = 11 ] && echo 1 || echo 0)
 check "не показва задачата за Мария" $([ "$(notes 'Да я поканя')" = 0 ] && echo 1 || echo 0)
@@ -88,6 +95,7 @@ adb shell "am start -a android.intent.action.SEND -t text/plain -n $P/.QuickActi
 check "разбира изречение без запетая" $(has "Разбрах: Когато се кача в колата")
 adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 1
 
+adb logcat -d -s Vazelche > shots/calls.txt
 adb shell am force-stop $P; adb reboot; sleep 20; adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done; sleep 25; adb root; sleep 4; adb wait-for-device
 adb shell input keyevent 82; adb shell wm dismiss-keyguard
 adb shell am start -n $P/.MainActivity; sleep 5
