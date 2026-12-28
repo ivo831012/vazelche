@@ -73,13 +73,11 @@ adb emu power ac on; adb emu power status charging; sleep 3; adb shell input key
 check "звуково известие при заключен екран" $(adb shell dumpsys notification --noredact | grep -E "NotificationRecord.*$P" | grep -q "channel=moments" && echo 1 || echo 0)
 adb shell input keyevent POWER; sleep 2; adb emu gsm call 0899000111; sleep 1; adb emu gsm cancel 0899000111; sleep 2
 adb shell input keyevent POWER; sleep 1; adb emu gsm call 0888123456; shot 13c-locked-call 7
-check "нищо не покрива бутона Вдигни" $(adb shell dumpsys activity activities | grep -q "ResumedActivity.*LockActivity" && echo 0 || echo 1)
-adb shell input tap 764 2045; shot 13e-answered 6
+adb shell input tap 764 2045; shot 13e-answered 4
 check "вдигане при заключен екран" $(adb shell dumpsys telephony.registry | grep -q "mCallState=2" && echo 1 || echo 0)
-check "картичка след вдигане" $(adb shell dumpsys activity activities | grep -q "ResumedActivity.*LockActivity" && echo 1 || echo 0)
-adb shell input tap 540 2300; sleep 2
-check "затваря се с докосване встрани" $(adb shell dumpsys activity activities | grep -q "ResumedActivity.*LockActivity" && echo 0 || echo 1)
-shot 13f-incall 1
+adb shell input tap 540 2160; sleep 4
+check "затваряне с едно докосване" $(adb shell dumpsys telephony.registry | grep -q "mCallState=2" && echo 0 || echo 1)
+sleep 8; check "картичката се прибира след разговора" $([ "$(card)" = 0 ] && echo 1 || echo 0)
 adb emu gsm cancel 0888123456; sleep 9; adb shell input keyevent WAKEUP
 adb shell input tap 540 1366; sleep 1; adb shell locksettings clear --old 1234; adb shell input keyevent 82; adb shell wm dismiss-keyguard; sleep 2; adb shell input keyevent HOME; shot 13d-unlocked 2
 adb shell am broadcast -n $P/.moment.EveningReceiver; sleep 3
