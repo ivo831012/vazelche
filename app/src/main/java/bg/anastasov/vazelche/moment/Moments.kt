@@ -2,6 +2,7 @@ package bg.anastasov.vazelche.moment
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -113,7 +114,9 @@ object Moments {
 
     private fun show(ctx: Context, m: Moment) {
         val drawn = Settings.canDrawOverlays(ctx) && Overlay.show(ctx.applicationContext, m)
-        notify(ctx, m, loud = !drawn)
+        // The card stays hidden behind a locked screen until it is unlocked, so ring there too.
+        val locked = ctx.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        notify(ctx, m, loud = !drawn || locked)
     }
 
     private fun notifId(k: Kind) = 100 + k.ordinal

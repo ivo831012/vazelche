@@ -30,7 +30,7 @@ adb shell am force-stop $P
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 for p in READ_PHONE_STATE READ_CALL_LOG READ_CONTACTS BLUETOOTH_CONNECT; do adb shell pm grant $P android.permission.$p; done
 cat > /tmp/items.json <<'J'
-[{"id":1,"kind":"call","text":"Да го питам за парите","person":"Мартин","phone":""},{"id":2,"kind":"car","text":"Да заредя","person":"","phone":""},{"id":3,"kind":"car","text":"Да върна бормашината","person":"","phone":""},{"id":4,"kind":"plug","text":"Да пусна пералнята","person":"","phone":""},{"id":6,"kind":"shop","text":"Крушка E14","person":"","phone":""},{"id":7,"kind":"shop","text":"Батерии и тиксо","person":"","phone":""},{"id":8,"kind":"none","text":"Да запиша час за зъболекар и да питам дали приемат и в събота сутринта","person":"","phone":""}]
+[{"id":1,"kind":"call","text":"Да го питам за парите","person":"Мартин","phone":""},{"id":9,"kind":"call","text":"Да му върна книгата","person":"Мартин","phone":""},{"id":2,"kind":"car","text":"Да заредя","person":"","phone":""},{"id":3,"kind":"car","text":"Да върна бормашината","person":"","phone":""},{"id":4,"kind":"plug","text":"Да пусна пералнята","person":"","phone":""},{"id":6,"kind":"shop","text":"Крушка E14","person":"","phone":""},{"id":7,"kind":"shop","text":"Батерии и тиксо","person":"","phone":""},{"id":8,"kind":"none","text":"Да запиша час за зъболекар и да питам дали приемат и в събота сутринта","person":"","phone":""}]
 J
 adb push /tmp/items.json /data/data/$P/files/items.json
 adb shell "chown \$(stat -c %u:%g /data/data/$P/files) /data/data/$P/files/items.json; restorecon /data/data/$P/files/items.json"
@@ -59,7 +59,7 @@ adb shell input keyevent HOME; sleep 2
 adb emu gsm call 0888123456; shot 11-call 5
 check "картичка при обаждане от Мартин" $([ "$(card)$(notes 'Преди да затвориш')" = 11 ] && echo 1 || echo 0)
 check "не показва задачата за Мария" $([ "$(notes 'Да я поканя')" = 0 ] && echo 1 || echo 0)
-adb shell input tap 514 1222; shot 12-call-done 0.3; sleep 2
+adb shell input tap 514 1148; shot 12-call-done 0.3; sleep 2
 check "отметнатото изчезва от списъка" $(left | grep -q "за парите" && echo 0 || echo 1)
 adb emu gsm cancel 0888123456; sleep 3
 adb emu gsm call 0899000111; sleep 5; check "мълчи при непознат номер" $([ "$(card)" = 0 ] && echo 1 || echo 0)
@@ -70,8 +70,10 @@ check "картичка на зарядното" $(card)
 adb shell input tap 540 1366; sleep 2; check "После затваря картичката" $([ "$(card)" = 0 ] && echo 1 || echo 0)
 adb emu power ac off; adb emu power status discharging; adb shell locksettings set-pin 1234; adb shell input keyevent POWER; sleep 62
 adb emu power ac on; adb emu power status charging; sleep 3; adb shell input keyevent WAKEUP; shot 13b-locked 2
-check "видима и при заключен екран" $(card)
-adb shell input tap 540 1366; sleep 1; adb shell locksettings clear --old 1234; adb shell input keyevent 82; adb shell wm dismiss-keyguard; sleep 2; adb shell input keyevent HOME; sleep 1
+check "звуково известие при заключен екран" $(adb shell dumpsys notification --noredact | grep -E "NotificationRecord.*$P" | grep -q "channel=moments" && echo 1 || echo 0)
+adb shell input keyevent POWER; sleep 2; adb emu gsm call 0899000111; sleep 1; adb emu gsm cancel 0899000111; sleep 2
+adb shell input keyevent POWER; sleep 1; adb emu gsm call 0888123456; shot 13c-locked-call 6; adb emu gsm cancel 0888123456; sleep 9; adb shell input keyevent WAKEUP
+adb shell input tap 540 1366; sleep 1; adb shell locksettings clear --old 1234; adb shell input keyevent 82; adb shell wm dismiss-keyguard; sleep 2; adb shell input keyevent HOME; shot 13d-unlocked 2
 adb shell am broadcast -n $P/.moment.EveningReceiver; sleep 3
 adb shell cmd statusbar expand-notifications; shot 14-evening 2
 check "вечерно известие" $(adb shell dumpsys notification --noredact | grep -q "Остана ли време" && echo 1 || echo 0)

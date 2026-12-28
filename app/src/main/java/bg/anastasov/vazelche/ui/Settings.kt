@@ -90,7 +90,7 @@ fun SettingsScreen(resumed: Int, upd: UpdateState, scope: CoroutineScope, onBack
     val battery = remember(resumed, tick) { Needs.battery(ctx) }
     val car = remember(resumed, tick) { if (prefs.carAddress.isBlank()) "" else prefs.carName }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.systemBars)) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)) {
         Row(Modifier.padding(start = 6.dp, end = 18.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.press("Назад", .88f, onBack).size(48.dp), Alignment.Center) { Icon(Ico.BACK, Red, 28.dp) }
             T("Настройки", 34.sp, 800, Red, Modifier.padding(start = 4.dp), lh = 1.0)
