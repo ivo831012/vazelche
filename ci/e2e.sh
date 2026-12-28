@@ -5,7 +5,7 @@ shot() { sleep "${2:-1}"; adb exec-out screencap -p > /tmp/s.png; convert /tmp/s
 ui() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml; }
 check() { if [ "$2" = 1 ]; then echo "OK   $1"; else echo "FAIL $1"; FAIL=1; fi | tee -a shots/result.txt; }
 has() { ui | grep -q "$1" && echo 1 || echo 0; }
-card() { adb shell dumpsys window windows | grep -q "ty=APPLICATION_OVERLAY" && echo 1 || echo 0; }
+card() { adb shell dumpsys window windows | grep -qE "Window #.* u0 $P\}" && echo 1 || echo 0; }
 notes() { adb shell dumpsys notification --noredact | grep -q "$1" && echo 1 || echo 0; }
 top() { for i in 1 2 3; do adb shell input swipe 500 600 500 2000 150; done; sleep 2; }
 left() { adb shell cat /data/data/$P/files/items.json; }
@@ -68,9 +68,10 @@ adb emu gsm cancel 0899000111; sleep 2
 adb emu power ac on; adb emu power status charging; shot 13-plug 5
 check "картичка на зарядното" $(card)
 adb shell input tap 540 1366; sleep 2; check "После затваря картичката" $([ "$(card)" = 0 ] && echo 1 || echo 0)
-adb emu power ac off; adb emu power status discharging; adb shell input keyevent POWER; sleep 62
+adb emu power ac off; adb emu power status discharging; adb shell locksettings set-pin 1234; adb shell input keyevent POWER; sleep 62
 adb emu power ac on; adb emu power status charging; sleep 3; adb shell input keyevent WAKEUP; shot 13b-locked 2
-adb shell wm dismiss-keyguard; sleep 1; adb shell input tap 540 1366; sleep 1
+check "видима и при заключен екран" $(card)
+adb shell input tap 540 1366; sleep 1; adb shell locksettings clear --old 1234; adb shell input keyevent 82; adb shell wm dismiss-keyguard; sleep 2; adb shell input keyevent HOME; sleep 1
 adb shell am broadcast -n $P/.moment.EveningReceiver; sleep 3
 adb shell cmd statusbar expand-notifications; shot 14-evening 2
 check "вечерно известие" $(adb shell dumpsys notification --noredact | grep -q "Остана ли време" && echo 1 || echo 0)

@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -81,7 +83,8 @@ fun Modifier.press(label: String? = null, to: Float = .97f, onClick: () -> Unit)
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(if (down) to else 1f, spring(dampingRatio = .5f, stiffness = 900f), label = "press")
-    return graphicsLayer { scaleX = s; scaleY = s }.clickable(src, null, role = Role.Button, onClickLabel = label, onClick = onClick)
+    return graphicsLayer { scaleX = s; scaleY = s }.then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
+        .clickable(src, null, role = Role.Button, onClick = onClick)
 }
 
 @Composable

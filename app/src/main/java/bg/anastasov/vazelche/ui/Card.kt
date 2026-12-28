@@ -63,7 +63,7 @@ private fun CardRow(i: Item, done: Boolean, onClick: () -> Unit) {
     val h = LocalHapticFeedback.current
     val a by animateFloatAsState(if (done) .45f else 1f, label = "a")
     val c by animateFloatAsState(if (done) 1f else 0f, spring(dampingRatio = .45f), label = "c")
-    Row(Modifier.fillMaxWidth().press("Готово") { h.performHapticFeedback(HapticFeedbackType.LongPress); onClick() }.defaultMinSize(minHeight = 54.dp),
+    Row(Modifier.fillMaxWidth().press { h.performHapticFeedback(HapticFeedbackType.LongPress); onClick() }.defaultMinSize(minHeight = 54.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Box(Modifier.size(32.dp).border(3.dp, Ink, R4), Alignment.Center) {
             Box(Modifier.graphicsLayer { scaleX = c; scaleY = c; alpha = c.coerceIn(0f, 1f) }) { Icon(Ico.CHECK, Red, 24.dp, 3.4f) }
