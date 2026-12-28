@@ -92,8 +92,8 @@ fun SettingsScreen(resumed: Int, upd: UpdateState, scope: CoroutineScope, onBack
 
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)) {
         Row(Modifier.padding(start = 6.dp, end = 18.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.press("Назад", .88f, onBack).size(48.dp), Alignment.Center) { Icon(Ico.BACK, Red, 28.dp) }
-            T("Настройки", 34.sp, 800, Red, Modifier.padding(start = 4.dp), lh = 1.0)
+            Box(Modifier.press("Назад", .88f, onBack).size(48.dp), Alignment.Center) { Icon(Ico.BACK, Accent, 28.dp) }
+            T("Настройки", 34.sp, 800, Accent, Modifier.padding(start = 4.dp), lh = 1.0)
         }
         Column(Modifier.padding(horizontal = 18.dp), Arrangement.spacedBy(10.dp)) {
             Title("Кога да те подсещам")
@@ -108,7 +108,7 @@ fun SettingsScreen(resumed: Int, upd: UpdateState, scope: CoroutineScope, onBack
                 devices.forEach { d ->
                     val name = d.name ?: d.address
                     Box(Modifier.fillMaxWidth().press { prefs.carAddress = d.address; prefs.carName = name; pickCar = false; tick++ }.clip(R4).background(Paper).defaultMinSize(minHeight = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp), Alignment.CenterStart) {
-                        T(name, 17.sp, 700, if (d.address == prefs.carAddress) Red else Ink)
+                        T(name, 17.sp, 700, if (d.address == prefs.carAddress) Accent else Ink)
                     }
                 }
             }
@@ -161,7 +161,7 @@ fun SettingsScreen(resumed: Int, upd: UpdateState, scope: CoroutineScope, onBack
             Title("Обновяване")
             upd.info?.let { UpdateBox(it, upd, scope, compact = false) } ?: run {
                 T(if (upd.checking) "Проверявам…" else if (upd.failed) "Не успях да проверя. Има ли интернет?" else "Имаш последната версия.", 16.sp)
-                Box(Modifier.fillMaxWidth().press { scope.launch { upd.check(ctx) } }.clip(R4).background(Soft).defaultMinSize(minHeight = 50.dp), Alignment.Center) { T("Провери за нова версия", 17.sp, 800, Red) }
+                Box(Modifier.fillMaxWidth().press { scope.launch { upd.check(ctx) } }.clip(R4).background(Soft).defaultMinSize(minHeight = 50.dp), Alignment.Center) { T("Провери за нова версия", 17.sp, 800, Accent) }
             }
             Spacer(Modifier.height(10.dp))
             Band(animate = false)
@@ -175,15 +175,15 @@ fun SettingsScreen(resumed: Int, upd: UpdateState, scope: CoroutineScope, onBack
 
 @Composable
 private fun Step(s: String, onClick: () -> Unit) =
-    Box(Modifier.press(if (s == "+") "По-късно" else "По-рано", .88f, onClick).size(44.dp).clip(R4).background(Soft), Alignment.Center) { T(s, 24.sp, 800, Red, lh = 1.0) }
+    Box(Modifier.press(if (s == "+") "По-късно" else "По-рано", .88f, onClick).size(44.dp).clip(R4).background(Soft), Alignment.Center) { T(s, 24.sp, 800, Accent, lh = 1.0) }
 
 @Composable
 private fun Line(k: Kind?, title: String, sub: String, ok: Boolean, action: String, always: Boolean = false, onClick: () -> Unit) =
     Row(Modifier.fillMaxWidth().then(if (!ok || always) Modifier.press(onClick = onClick) else Modifier).defaultMinSize(minHeight = 62.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         if (k != null) Stitch(k, 40.dp)
         Column(Modifier.weight(1f)) { T(title, 19.sp, 800, lh = 1.2); T(sub, 15.sp, lh = 1.25) }
-        if (ok) Box(Modifier.size(44.dp), Alignment.Center) { Icon(Ico.CHECK, Red, 28.dp, 3f) }
-        else Box(Modifier.clip(R4).background(Red).defaultMinSize(minHeight = 44.dp).padding(horizontal = 14.dp), Alignment.Center) { T(action, 16.sp, 800, Color.White) }
+        if (ok) Box(Modifier.size(44.dp), Alignment.Center) { Icon(Ico.CHECK, Accent, 28.dp, 3f) }
+        else Box(Modifier.clip(R4).background(Accent).defaultMinSize(minHeight = 44.dp).padding(horizontal = 14.dp), Alignment.Center) { T(action, 16.sp, 800, Color.White) }
     }
 
 @Composable
@@ -191,7 +191,7 @@ private fun Toggle(s: String, on: Boolean, set: (Boolean) -> Unit) =
     Row(Modifier.fillMaxWidth().press { set(!on) }.defaultMinSize(minHeight = 48.dp).padding(start = 52.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         T(s, 16.sp, 700, modifier = Modifier.weight(1f), lh = 1.25)
         val x by androidx.compose.animation.core.animateDpAsState(if (on) 24.dp else 2.dp, androidx.compose.animation.core.spring(dampingRatio = .6f), label = "x")
-        Box(Modifier.size(54.dp, 32.dp).clip(R4).background(if (on) Red else Color(0xFFCDBDC0))) { Box(Modifier.offset(x, 2.dp).size(28.dp).clip(R4).background(Paper)) }
+        Box(Modifier.size(54.dp, 32.dp).clip(R4).background(if (on) Accent else Color(0xFFC9BCA4))) { Box(Modifier.offset(x, 2.dp).size(28.dp).clip(R4).background(Paper)) }
     }
 
 // ---------- updates ----------
@@ -229,7 +229,7 @@ class UpdateState {
 @Composable
 fun UpdateBox(u: UpdateInfo, st: UpdateState, scope: CoroutineScope, compact: Boolean) {
     val ctx = LocalContext.current
-    Column(Modifier.fillMaxWidth().press { st.install(ctx, scope) }.clip(R4).background(Red).padding(14.dp), Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().press { st.install(ctx, scope) }.clip(R4).background(Accent).padding(14.dp), Arrangement.spacedBy(6.dp)) {
         T("Нова версия ${u.version}", 19.sp, 800, Color.White, lh = 1.2)
         val p = st.progress
         T(if (p != null) "Свалям… ${(p * 100).toInt()}%" else "Докосни, за да обновиш. Възлите остават.", 16.sp, 700, Color.White, lh = 1.25)

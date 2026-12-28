@@ -132,15 +132,15 @@ fun AddSheet(start: String, voice: Boolean, edit: Item? = null, onClose: (Item?)
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
             .verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 18.dp), Arrangement.spacedBy(14.dp)) {
             T(if (edit == null) "Какво да не забравиш?" else "Промени възела", 28.sp, 800, lh = 1.05)
-            Row(Modifier.fillMaxWidth().height(96.dp).border(3.dp, Ink, R4)) {
+            Row(Modifier.fillMaxWidth().height(96.dp).background(Color.White, R4).border(3.dp, Ink, R4)) {
                 BasicTextField(tv, { if (it.text.length <= 200) tv = it.copy(text = it.text.replace("\n", " ")) },
                     Modifier.weight(1f).focusRequester(focus).padding(12.dp).fillMaxSize(),
                     textStyle = TextStyle(color = Color(0xFF111111), fontSize = 20.sp, fontFamily = Podkova, fontWeight = FontWeight(500), lineHeight = 1.3.em),
-                    cursorBrush = SolidColor(Red),
+                    cursorBrush = SolidColor(Accent),
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { save() }),
-                    decorationBox = { f -> Box { if (tv.text.isEmpty()) T("Когато се кача в колата, да заредя", 20.sp, 500, Color(0xFF80686D), lh = 1.3); f() } })
-                Box(Modifier.padding(8.dp).press("Кажи го на глас", .9f) { listen() }.size(48.dp).clip(R4).background(Soft), Alignment.Center) { Icon(Ico.MIC, Red, 26.dp) }
+                    decorationBox = { f -> Box { if (tv.text.isEmpty()) T("Когато се кача в колата, да заредя", 20.sp, 500, Color(0xFF766D61), lh = 1.3); f() } })
+                Box(Modifier.padding(8.dp).press("Кажи го на глас", .9f) { listen() }.size(48.dp).clip(R4).background(Soft), Alignment.Center) { Icon(Ico.MIC, Accent, 26.dp) }
             }
             val hint = when {
                 r.text.isBlank() -> "Пиши или кажи го както го мислиш. Сам разбирам кога."
