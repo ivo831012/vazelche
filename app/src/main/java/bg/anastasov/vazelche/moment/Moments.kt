@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -65,8 +66,8 @@ object Moments {
         if (kind == Kind.NONE) it.kind == Kind.NONE || it.kind == Kind.SHOP else it.kind == kind
     }
 
-    fun call(ctx: Context, number: String) {
-        main.removeCallbacksAndMessages(CALL_TOKEN); Overlay.closeIf(Kind.CALL)
+    fun call(ctx: Context, number: String, attempt: Int = 0) {
+        main.removeCallbacksAndMessages(CALL_TOKEN); if (attempt == 0) Overlay.closeIf(Kind.CALL)
         val waiting = pending(Kind.CALL).ifEmpty { return }
         val name = if (number.isBlank()) "" else contactName(ctx, number)
         val hit = waiting.filter { i ->
@@ -76,7 +77,11 @@ object Moments {
                 else -> name.isNotBlank() && Names.match(i.person, name)
             }
         }
+        // No personal data in the log, only whether each step worked.
+        Log.i("Vazelche", "call: number=${number.isNotBlank()} name=${name.isNotBlank()} waiting=${waiting.size} hit=${hit.size} attempt=$attempt")
         if (hit.isNotEmpty()) show(ctx, Moment(Kind.CALL, name, hit))
+        // The phone book sometimes answers with nothing right after a restart or a sync, so ask again.
+        else if (number.isNotBlank() && name.isBlank() && attempt < 3) later(1200) { call(ctx, number, attempt + 1) }
     }
 
     private val CALL_TOKEN = Any()
@@ -165,9 +170,20 @@ object Moments {
 
     private fun contactName(ctx: Context, number: String): String {
         if (!ctx.has(Manifest.permission.READ_CONTACTS)) return ""
-        return runCatching {
+        val quick = runCatching {
             ctx.contentResolver.query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
                 arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else "" }
+        }.onFailure { Log.w("Vazelche", "lookup failed: ${it.javaClass.simpleName}") }.getOrNull().orEmpty()
+        if (quick.isNotBlank()) return quick
+        // Fall back to comparing the last digits of every saved number.
+        val want = Names.digits(number)
+        if (want.length < 6) return ""
+        return runCatching {
+            ctx.contentResolver.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME), null, null, null)?.use { c ->
+                while (c.moveToNext()) if (Names.digits(c.getString(0).orEmpty()) == want) return@use c.getString(1)
+                ""
+            }
         }.getOrNull().orEmpty()
     }
 

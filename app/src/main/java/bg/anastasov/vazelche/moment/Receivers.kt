@@ -29,10 +29,12 @@ class CallReceiver : BroadcastReceiver() {
         }
         @Suppress("DEPRECATION")
         val hasNumber = i.hasExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
+        val number = @Suppress("DEPRECATION") i.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
+        android.util.Log.i("Vazelche", "phone: $state extra=$hasNumber number=${!number.isNullOrBlank()} busy=$busy")
+        // The number can come with a later broadcast than the first one.
         if (busy || !hasNumber) return
-        busy = true
-        @Suppress("DEPRECATION")
-        Moments.call(ctx, i.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER).orEmpty())
+        busy = !number.isNullOrBlank()
+        Moments.call(ctx.applicationContext, number.orEmpty())
     }
     companion object { private var busy = false }
 }
