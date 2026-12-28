@@ -40,6 +40,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".LockActivity" android:exported="false" android:theme="@style/LockTheme" android:taskAffinity=""
+            android:excludeFromRecents="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|uiMode" />
+
         <receiver android:name=".moment.CallReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.PHONE_STATE" /></intent-filter>
         </receiver>

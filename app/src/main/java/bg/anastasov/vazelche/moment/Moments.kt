@@ -19,6 +19,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import bg.anastasov.vazelche.LockActivity
 import bg.anastasov.vazelche.MainActivity
 import bg.anastasov.vazelche.QuickActivity
 import bg.anastasov.vazelche.R
@@ -66,6 +67,7 @@ object Moments {
     }
 
     fun call(ctx: Context, number: String) {
+        main.removeCallbacksAndMessages(CALL_TOKEN); Overlay.closeIf(Kind.CALL); LockActivity.close()
         val waiting = pending(Kind.CALL).ifEmpty { return }
         val name = if (number.isBlank()) "" else contactName(ctx, number)
         val hit = waiting.filter { i ->
@@ -78,7 +80,18 @@ object Moments {
         if (hit.isNotEmpty()) show(ctx, Moment(Kind.CALL, name, hit))
     }
 
-    fun callEnded() = main.postDelayed({ Overlay.closeIf(Kind.CALL) }, 8000)
+    private val CALL_TOKEN = Any()
+    private fun later(ms: Long, r: Runnable) = main.postAtTime(r, CALL_TOKEN, android.os.SystemClock.uptimeMillis() + ms)
+
+    private fun openLocked(ctx: Context, m: Moment) = Runnable {
+        LockActivity.moment = m
+        runCatching { ctx.startActivity(Intent(ctx, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)) }
+    }
+
+    fun callEnded() {
+        main.removeCallbacksAndMessages(CALL_TOKEN)
+        later(8000) { Overlay.closeIf(Kind.CALL); LockActivity.close() }
+    }
 
     fun plug(ctx: Context) {
         val l = pending(Kind.PLUG).ifEmpty { return }
@@ -113,10 +126,13 @@ object Moments {
     private fun spoken(l: List<Item>) = "Нали щеше: " + l.joinToString(". ") { it.text }
 
     private fun show(ctx: Context, m: Moment) {
-        val drawn = Settings.canDrawOverlays(ctx) && Overlay.show(ctx.applicationContext, m)
+        val allowed = Settings.canDrawOverlays(ctx)
+        val drawn = allowed && Overlay.show(ctx.applicationContext, m)
         // The card stays hidden behind a locked screen until it is unlocked, so ring there too.
         val locked = ctx.getSystemService(KeyguardManager::class.java).isKeyguardLocked
         notify(ctx, m, loud = !drawn || locked)
+        // Overlays are hidden on the lock screen. The call screen needs a moment to appear, then ours goes above it.
+        if (m.kind == Kind.CALL && locked && allowed) later(2500, openLocked(ctx.applicationContext, m))
     }
 
     private fun notifId(k: Kind) = 100 + k.ordinal

@@ -3,6 +3,8 @@ package bg.anastasov.vazelche
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.Gravity
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -15,8 +17,11 @@ import androidx.compose.runtime.setValue
 import bg.anastasov.vazelche.data.Kind
 import bg.anastasov.vazelche.data.Store
 import bg.anastasov.vazelche.moment.Moment
+import bg.anastasov.vazelche.moment.Moments
+import bg.anastasov.vazelche.moment.Overlay
 import bg.anastasov.vazelche.moment.WatchService
 import bg.anastasov.vazelche.ui.App
+import bg.anastasov.vazelche.ui.MomentCard
 import bg.anastasov.vazelche.ui.Quick
 
 class MainActivity : ComponentActivity() {
@@ -59,5 +64,29 @@ class QuickActivity : ComponentActivity() {
                 finish()
             }
         }
+    }
+}
+
+/** The card above the call screen of a locked phone. Touches outside it go to the call. */
+class LockActivity : ComponentActivity() {
+    companion object {
+        var moment: Moment? = null
+        private var open: java.lang.ref.WeakReference<LockActivity>? = null
+        fun close() { open?.get()?.finish(); open = null }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val m = moment ?: run { finish(); return }
+        open = java.lang.ref.WeakReference(this)
+        if (android.os.Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
+        else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        window.setGravity(Gravity.CENTER)
+        val ids = m.items.map { it.id }.toLongArray()
+        setContent {
+            MomentCard(m, { Store.remove(it.id); Moments.refresh(applicationContext, m.kind, m.who, ids) }, { Overlay.closeIf(m.kind); finish() })
+        }
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
     }
 }

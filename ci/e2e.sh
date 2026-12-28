@@ -61,7 +61,7 @@ check "картичка при обаждане от Мартин" $([ "$(card)$
 check "не показва задачата за Мария" $([ "$(notes 'Да я поканя')" = 0 ] && echo 1 || echo 0)
 adb shell input tap 514 1148; shot 12-call-done 0.3; sleep 2
 check "отметнатото изчезва от списъка" $(left | grep -q "за парите" && echo 0 || echo 1)
-adb emu gsm cancel 0888123456; sleep 3
+adb emu gsm cancel 0888123456; sleep 11
 adb emu gsm call 0899000111; sleep 5; check "мълчи при непознат номер" $([ "$(card)" = 0 ] && echo 1 || echo 0)
 adb emu gsm cancel 0899000111; sleep 2
 
@@ -72,7 +72,11 @@ adb emu power ac off; adb emu power status discharging; adb shell locksettings s
 adb emu power ac on; adb emu power status charging; sleep 3; adb shell input keyevent WAKEUP; shot 13b-locked 2
 check "звуково известие при заключен екран" $(adb shell dumpsys notification --noredact | grep -E "NotificationRecord.*$P" | grep -q "channel=moments" && echo 1 || echo 0)
 adb shell input keyevent POWER; sleep 2; adb emu gsm call 0899000111; sleep 1; adb emu gsm cancel 0899000111; sleep 2
-adb shell input keyevent POWER; sleep 1; adb emu gsm call 0888123456; shot 13c-locked-call 6; adb emu gsm cancel 0888123456; sleep 9; adb shell input keyevent WAKEUP
+adb shell input keyevent POWER; sleep 1; adb emu gsm call 0888123456; shot 13c-locked-call 7
+check "картичка над обаждане при заключен екран" $(adb shell dumpsys activity activities | grep -q "ResumedActivity.*LockActivity" && echo 1 || echo 0)
+adb shell input tap 764 2045; shot 13e-answered 4; check "вдигане работи под картичката" $(adb shell dumpsys telephony.registry | grep -q "mCallState=2" && echo 1 || echo 0)
+adb shell input tap 540 1296; sleep 2; check "отмята при заключен екран" $(left | grep -q "книгата" && echo 0 || echo 1)
+ adb emu gsm cancel 0888123456; sleep 9; adb shell input keyevent WAKEUP
 adb shell input tap 540 1366; sleep 1; adb shell locksettings clear --old 1234; adb shell input keyevent 82; adb shell wm dismiss-keyguard; sleep 2; adb shell input keyevent HOME; shot 13d-unlocked 2
 adb shell am broadcast -n $P/.moment.EveningReceiver; sleep 3
 adb shell cmd statusbar expand-notifications; shot 14-evening 2
